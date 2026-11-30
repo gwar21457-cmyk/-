@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a1024">
+<title>مثقف - تحدي العباقرة</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<style>
+  :root{
+    --bg:#070d1f; --bg2:#0f1938; --card:#142147; --card2:#1a2a57;
+    --gold:#f5c542; --gold2:#ffdf7e; --cyan:#38bdf8; --ok:#22c55e; --err:#ef4444; --warn:#f97316;
+    --text:#f8fafc; --muted:#94a3b8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;}
+  body{margin:0;background:radial-gradient(circle at top,#162452 0%,var(--bg) 65%);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:12px 14px 24px;position:relative;}
+  /* Top bar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(15,25,56,.88);border:1px solid rgba(245,197,66,.22);border-radius:14px;padding:8px 10px;margin-bottom:10px;backdrop-filter:blur(8px);position:sticky;top:8px;z-index:20;}
+  .brand{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--gold);font-size:1rem;}
+  .pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+  .pill{background:#0b132b;border:1px solid rgba(245,197,66,.28);border-radius:20px;padding:4px 9px;font-size:.78rem;font-weight:800;display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--text);}
+  .pill.gold{color:var(--gold);}
+  .icon-btn{background:#0b132b;border:1px solid #2b3c6e;color:var(--text);width:32px;height:32px;border-radius:10px;display:grid;place-items:center;cursor:pointer;font-size:.95rem;}
+  .icon-btn.off{opacity:.45;}
+  /* Cards & buttons */
+  .card{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid rgba(245,197,66,.2);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:0 10px 28px rgba(0,0,0,.35);}
+  .title-hero{text-align:center;margin:6px 0 4px;font-size:1.75rem;font-weight:900;background:linear-gradient(90deg,var(--gold),#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .sub-hero{text-align:center;color:var(--muted);font-size:.86rem;margin-bottom:12px;}
+  .btn{width:100%;border:none;border-radius:14px;padding:13px 16px;font-size:1rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,opacity .15s;}
+  .btn:active{transform:scale(.97);}
+  .btn-gold{background:linear-gradient(135deg,#f5c542,#d99b16);color:#0a1024;box-shadow:0 6px 18px rgba(245,197,66,.3);}
+  .btn-cyan{background:linear-gradient(135deg,#38bdf8,#0284c7);color:#041524;}
+  .btn-dark{background:#1b2952;color:var(--text);border:1px solid #2f437d;}
+  .btn-ok{background:linear-gradient(135deg,#22c55e,#16a34a);color:#052e16;}
+  .btn-sm{padding:9px 12px;font-size:.86rem;border-radius:11px;}
+  .row{display:flex;gap:8px;align-items:center;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+  label.lbl{display:block;font-size:.8rem;color:var(--gold2);font-weight:700;margin:10px 0 5px;}
+  input.inp{width:100%;background:#0a1228;border:1px solid #2b3c6e;border-radius:11px;padding:10px 12px;color:var(--text);font-size:.95rem;outline:none;}
+  input.inp:focus{border-color:var(--gold);}
+  .seg{display:flex;background:#0a1228;border:1px solid #273766;border-radius:12px;padding:3px;gap:3px;}
+  .seg button{flex:1;border:none;background:transparent;color:var(--muted);padding:8px 6px;border-radius:9px;font-weight:800;font-size:.82rem;cursor:pointer;}
+  .seg button.active{background:var(--gold);color:#0a1024;}
+  .hidden{display:none !important;}
+  /* Match HUD */
+  .round-bar{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);border-radius:11px;padding:6px 10px;text-align:center;font-size:.84rem;font-weight:800;color:var(--cyan);margin-bottom:8px;}
+  .scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:8px;}
+  .pbox{background:#0b142e;border:2px solid #233362;border-radius:14px;padding:8px 10px;text-align:center;transition:.2s;}
+  .pbox.active{border-color:var(--gold);box-shadow:0 0 14px rgba(245,197,66,.28);}
+  .pname{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pscore{font-size:1.35rem;font-weight:900;color:var(--gold);}
+  .vs{font-weight:900;color:var(--muted);font-size:.85rem;}
+  /* Announcer */
+  .announcer{background:linear-gradient(90deg,rgba(245,197,66,.12),rgba(56,189,248,.08));border-right:3px solid var(--gold);border-radius:10px;padding:8px 10px;font-size:.83rem;color:#e2e8f0;margin-bottom:10px;display:flex;align-items:center;gap:8px;min-height:40px;}
+  /* Wheel */
+  .wheel-wrap{position:relative;width:270px;height:270px;margin:10px auto 14px;}
+  .wheel-pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid var(--gold);z-index:5;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));}
+  canvas#wheelCanvas{width:100%;height:100%;border-radius:50%;box-shadow:0 0 28px rgba(245,197,66,.28);border:4px solid var(--gold);}
+  /* Question */
+  .timer-wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+  .timer-badge{background:#0a1228;border:1px solid var(--gold);color:var(--gold);padding:4px 11px;border-radius:20px;font-weight:900;font-size:.86rem;}
+  .timer-badge.danger{border-color:var(--err);color:var(--err);animation:pulse .6s infinite;}
+  @keyframes pulse{50%{transform:scale(1.06);}}
+  .qbox{background:#0b142e;border:1px solid rgba(245,197,66,.35);border-radius:14px;padding:14px;font-size:1.05rem;line-height:1.65;font-weight:700;min-height:84px;cursor:pointer;position:relative;margin-bottom:10px;}
+  .cursor{display:inline-block;width:8px;height:1.05em;background:var(--gold);vertical-align:middle;margin-right:3px;animation:blink .7s infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  .opts{display:flex;flex-direction:column;gap:8px;}
+  .opt{width:100%;text-align:right;background:#16244d;border:1.5px solid #2b3f78;color:var(--text);padding:12px 14px;border-radius:13px;font-size:.96rem;font-weight:700;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:10px;}
+  .opt:hover:not(:disabled){border-color:var(--gold);}
+  .opt.correct{background:rgba(34,197,94,.22);border-color:var(--ok);color:#bbf7d0;}
+  .opt.wrong{background:rgba(239,68,68,.22);border-color:var(--err);color:#fecaca;}
+  .opt:disabled{opacity:.72;cursor:default;}
+  .opt-idx{background:#0a1228;color:var(--gold);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:.82rem;flex-shrink:0;}
+  .info-box{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.86rem;line-height:1.55;}
+  .ekb-tag{display:inline-block;margin-top:6px;font-size:.75rem;color:var(--gold2);background:rgba(245,197,66,.12);padding:3px 8px;border-radius:8px;}
+  /* Overlays */
+  .overlay{position:fixed;inset:0;background:rgba(4,8,20,.94);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(6px);}
+  .modal{max-width:420px;width:100%;background:linear-gradient(160deg,#16244f,#0b132b);border:2px solid var(--gold);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);}
+  .prog-track{height:8px;background:#0a1228;border-radius:99px;overflow:hidden;margin:14px 0;}
+  .prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--cyan));width:100%;transition:width .1s linear;}
+  /* 3D Joker Card */
+  .joker-card{width:170px;height:230px;margin:10px auto 16px;border-radius:18px;background:linear-gradient(145deg,#f5c542,#b45309,#f5c542);color:#0a1024;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(245,197,66,.75);border:4px solid #fff3c4;animation:flip3d 1.2s ease-out;}
+  @keyframes flip3d{0%{transform:perspective(600px) rotateY(360deg) scale(.4);opacity:0;}100%{transform:perspective(600px) rotateY(0deg) scale(1);opacity:1;}}
+  .steal-banner{background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;font-weight:900;text-align:center;padding:7px;border-radius:10px;margin-bottom:8px;font-size:.88rem;animation:pulse .8s infinite;}
+  .clue-item{background:#0b142e;border-right:3px solid var(--cyan);padding:9px 11px;border-radius:10px;margin-bottom:7px;font-size:.92rem;line-height:1.5;}
+  .stat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:.86rem;}
+  .bar-bg{height:7px;background:#0a1228;border-radius:99px;overflow:hidden;width:110px;}
+  .bar-fg{height:100%;background:var(--gold);}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">👑 مثقف</div>
+    <div class="pills">
+      <div class="pill gold" onclick="openCoinsModal()" title="العملات والمكافآت">🪙 <span id="coinsVal">100</span></div>
+      <div class="pill" title="سلسلة الأيام">🔥 <span id="streakVal">1</span></div>
+      <button class="icon-btn" id="voiceBtn" onclick="toggleVoice()" title="القارئ الصوتي">🗣️</button>
+      <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="المؤثرات الصوتية">🔊</button>
+      <button class="icon-btn" onclick="openStats()" title="الإحصائيات وبنك الأسئلة">📊</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: HOME / SETUP -->
+  <div id="homeScreen">
+    <div class="title-hero">مثقف — تحدي العباقرة</div>
+    <div class="sub-hero">4 فقرات حماسية • يعمل بدون إنترنت 100% • <span id="bankCountBadge">جاري تحميل البنك...</span></div>
+
+    <!-- Daily Challenge & Reward Bar -->
+    <div class="grid2" style="margin-bottom:12px;">
+      <button class="btn btn-cyan btn-sm" id="dailyBtn" onclick="startDailyChallenge()">📅 تحدي اليوم (+60 🪙)</button>
+      <button class="btn btn-dark btn-sm" onclick="AdManager.showRewarded('coins')">🎬 إعلان مكافئ (+50 🪙)</button>
+    </div>
+
+    <div class="card">
+      <label class="lbl" style="margin-top:0;">نظام اللعب</label>
+      <div class="seg" id="modeSeg">
+        <button class="active" onclick="setMode('ai',this)">🤖 ضد الكمبيوتر</button>
+        <button onclick="setMode('pvp',this)">👥 اتنين على الموبايل</button>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label class="lbl">اسم المتسابق الأول</label>
+          <input class="inp" id="p1Name" value="المتسابق الأول" maxlength="18">
+        </div>
+        <div id="p2Wrap" class="hidden">
+          <label class="lbl">اسم المتسابق الثاني</label>
+          <input class="inp" id="p2Name" value="المتسابق الثاني" maxlength="18">
+        </div>
+      </div>
+
+      <label class="lbl">مستوى صعوبة الأسئلة</label>
+      <div class="seg" id="qDiffSeg">
+        <button onclick="setQDiff('easy',this)">ضعيف</button>
+        <button class="active" onclick="setQDiff('medium',this)">متوسط</button>
+        <button onclick="setQDiff('genius',this)">عبقري</button>
+      </div>
+
+      <div id="aiDiffWrap">
+        <label class="lbl">مستوى ذكاء الكمبيوتر</label>
+        <div class="seg" id="aiDiffSeg">
+          <button onclick="setAiDiff('easy',this)">سهل</button>
+          <button class="active" onclick="setAiDiff('medium',this)">متوسط</button>
+          <button onclick="setAiDiff('genius',this)">عبقري</button>
+        </div>
+      </div>
+
+      <button class="btn btn-gold" style="margin-top:14px;" onclick="startMatch()">🎬 ابدأ الماتش الآن</button>
+    </div>
+
+    <div class="card" style="padding:11px 14px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:.78rem;color:var(--muted);">رتبتك الحالية</div>
+        <div style="font-weight:900;color:var(--gold);font-size:1rem;" id="rankTitle">🌱 مبتدئ</div>
+      </div>
+      <div style="text-align:left;">
+        <div style="font-size:.78rem;color:var(--muted);">انتصاراتك</div>
+        <div style="font-weight:900;color:var(--cyan);font-size:1rem;"><span id="winsCount">0</span> 🏆</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: MATCH -->
+  <div id="matchScreen" class="hidden">
+    <div class="round-bar" id="roundBar">فقرة 1/4: عجلة الحظ 🎡</div>
+
+    <div class="scoreboard">
+      <div class="pbox active" id="p1Box">
+        <div class="pname" id="hudP1">المتسابق 1</div>
+        <div class="pscore" id="scoreP1">0</div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="pbox" id="p2Box">
+        <div class="pname" id="hudP2">الكمبيوتر</div>
+        <div class="pscore" id="scoreP2">0</div>
+      </div>
+    </div>
+
+    <div class="announcer">
+      <span>🎙️</span>
+      <span id="announcerText">أهلاً بكم في استوديو مثقف! استعدوا لتحدي العباقرة.</span>
+    </div>
+
+    <!-- WHEEL SUB-VIEW -->
+    <div id="wheelView" class="card hidden" style="text-align:center;">
+      <div style="font-weight:800;color:var(--gold2);margin-bottom:4px;" id="wheelTurnTxt">دورك للف عجلة المعرفة!</div>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="320" height="320"></canvas>
+      </div>
+      <div id="wheelCatResult" style="font-weight:900;color:var(--cyan);min-height:24px;margin-bottom:8px;"></div>
+      <div class="grid2" style="margin-bottom:8px;">
+        <button class="btn btn-gold" id="spinBtn" onclick="spinWheel()">🎡 لفّ العجلة</button>
+        <button class="btn btn-dark" id="jokerBtn" onclick="activateJoker()">🃏 كارت الجوكر (2x)</button>
+      </div>
+      <div style="font-size:.76rem;color:var(--muted);">الجوكر يضاعف النقاط (+20) ويخصم (-5) عند الخطأ • مرة واحدة لكل لاعب (أو عبر إعلان مكافئ)</div>
+    </div>
+
+    <!-- QUESTION SUB-VIEW -->
+    <div id="questionView" class="card hidden">
+      <div id="stealBanner" class="steal-banner hidden">⚡ فرصة خطف السؤال! أجب خلال 15 ثانية لتحصل على نصف النقاط</div>
+      <div class="timer-wrap">
+        <span style="font-size:.8rem;color:var(--gold2);font-weight:800;" id="qMetaTag">التاريخ • 10 نقاط</span>
+        <div class="row">
+          <button class="icon-btn" onclick="replayVoice()" title="إعادة قراءة السؤال">🔊</button>
+          <div class="timer-badge" id="timerBadge">⏳ جاري القراءة...</div>
+        </div>
+      </div>
+
+      <!-- Clues container for Who Am I -->
+      <div id="cluesWrap" class="hidden"></div>
+
+      <div class="qbox" id="qBox" onclick="skipTyping()" title="اضغط لإكمال النص فوراً"></div>
+
+      <!-- Lifelines -->
+      <div class="grid3" id="lifelinesRow" style="margin-bottom:10px;">
+        <button class="btn btn-dark btn-sm" id="ll50Btn" onclick="use5050()">✂️ حذف 2 (20🪙)</button>
+        <button class="btn btn-dark btn-sm" id="llSwapBtn" onclick="useSwap()">🔄 تغيير (25🪙)</button>
+        <button class="btn btn-dark btn-sm" id="llClueBtn" onclick="nextClue()" style="display:none;">💡 تلميح تالي</button>
+      </div>
+
+      <div class="opts" id="optsWrap"></div>
+
+      <div id="infoBox" class="info-box hidden">
+        <div id="infoText"></div>
+        <div class="ekb-tag" id="ekbTag">🏛️ بنك المعرفة المصري</div>
+      </div>
+
+      <button class="btn btn-gold hidden" id="nextBtn" style="margin-top:10px;" onclick="proceedNext()">التالي ⬅️</button>
+    </div>
+
+    <button class="btn btn-dark btn-sm" style="margin-top:4px;" onclick="quitMatch()">🏠 العودة للقائمة الرئيسية</button>
+  </div>
+
+  <!-- SCREEN 3: RESULT & CERTIFICATE -->
+  <div id="resultScreen" class="hidden">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:2.4rem;" id="resEmoji">🏆</div>
+      <h2 style="margin:6px 0;color:var(--gold);" id="resTitle">مبروك الفوز!</h2>
+      <div style="color:var(--muted);margin-bottom:12px;" id="resSub">أداء أسطوري في استوديو مثقف</div>
+      <div class="grid2" style="margin-bottom:14px;">
+        <div class="pbox"><div class="pname" id="resP1N"></div><div class="pscore" id="resP1S">0</div></div>
+        <div class="pbox"><div class="pname" id="resP2N"></div><div class="pscore" id="resP2S">0</div></div>
+      </div>
+      <canvas id="certCanvas" width="720" height="460" style="width:100%;border-radius:14px;border:2px solid var(--gold);margin-bottom:12px;"></canvas>
+      <div class="grid2" style="margin-bottom:8px;">
+        <button class="btn btn-ok btn-sm" onclick="downloadCert()">💾 حفظ الشهادة</button>
+        <button class="btn btn-cyan btn-sm" onclick="shareScore()">📤 مشاركة التحدي</button>
+      </div>
+      <button class="btn btn-gold" onclick="startMatch()">🔄 ماتش جديد</button>
+      <button class="btn btn-dark btn-sm" style="margin-top:8px;" onclick="goHome()">🏠 القائمة الرئيسية</button>
+    </div>
+  </div>
+</div>
+
+<!-- ROUND INTRO OVERLAY (6 SECONDS + PAUSE) -->
+<div id="introOverlay" class="overlay hidden">
+  <div class="modal">
+    <div style="font-size:2.8rem;" id="introIcon">🎡</div>
+    <h2 style="color:var(--gold);margin:8px 0 6px;" id="introTitle">فقرة عجلة الحظ</h2>
+    <p style="color:#cbd5e1;font-size:.93rem;line-height:1.6;margin:0;" id="introDesc"></p>
+    <div class="prog-track"><div class="prog-fill" id="introProg"></div></div>
+    <div style="font-size:.8rem;color:var(--muted);margin-bottom:12px;" id="introSecTxt">تبدأ الفقرة خلال 6 ثوانٍ...</div>
+    <div class="grid2">
+      <button class="btn btn-dark btn-sm" id="pauseIntroBtn" onclick="togglePauseIntro()">⏸️ تثبيت للشرح</button>
+      <button class="btn btn-gold btn-sm" onclick="closeIntroNow()">🚀 ابدأ الآن</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3D JOKER OVERLAY -->
+<div id="jokerOverlay" class="overlay hidden">
+  <div class="modal" style="background:transparent;border:none;box-shadow:none;">
+    <div class="joker-card">
+      <div style="font-size:3.2rem;">🃏</div>
+      <div style="font-size:1.5rem;font-weight:900;">JOKER</div>
+      <div style="font-size:1.9rem;font-weight:900;background:#0a1024;color:var(--gold);padding:2px 14px;border-radius:12px;margin-top:6px;">2x</div>
+    </div>
+    <h2 style="color:var(--gold);margin:0;">تم تفعيل كارت الجوكر!</h2>
+    <p style="color:#fff;font-size:.9rem;">إجابة صحيحة = +20 نقطة • خطأ = -5 نقاط</p>
+  </div>
+</div>
+
+<!-- AD OVERLAY (REWARDED / INTERSTITIAL HOOK) -->
+<div id="adOverlay" class="overlay hidden">
+  <div class="modal">
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:6px;">مساحة إعلانية جاهزة لـ Google AdMob / AdSense</div>
+    <div style="font-size:2.5rem;margin:8px 0;">🎬</div>
+    <h3 style="color:var(--gold);margin:4px 0;" id="adTitle">إعلان مكافئ</h3>
+    <p style="color:#cbd5e1;font-size:.86rem;" id="adDesc">جاري عرض الإعلان... ستحصل على مكافأتك فور الانتهاء.</p>
+    <div class="prog-track"><div class="prog-fill" id="adProg"></div></div>
+    <button class="btn btn-ok hidden" id="adCloseBtn" onclick="AdManager.finish()">✅ استلام المكافأة والمتابعة</button>
+  </div>
+</div>
+
+<!-- STATS & OFFLINE BANK MODAL -->
+<div id="statsOverlay" class="overlay hidden">
+  <div class="modal" style="text-align:right;max-height:88vh;overflow:auto;">
+    <h3 style="color:var(--gold);margin:0 0 10px;text-align:center;">📊 إحصائياتك وبنك الأسئلة</h3>
+    <div id="statsBody"></div>
+    <hr style="border-color:rgba(255,255,255,.1);margin:12px 0;">
+    <div style="font-size:.84rem;color:var(--gold2);font-weight:800;margin-bottom:6px;">📥 استيراد حزمة أسئلة جديدة (JSON أوفلاين)</div>
+    <div class="grid2" style="margin-bottom:8px;">
+      <select id="impCat" class="inp" style="padding:7px;font-size:.84rem;">
+        <option value="history">التاريخ</option><option value="geography">الجغرافيا</option>
+        <option value="science">العلوم</option><option value="literature">الأدب</option>
+        <option value="sports">الرياضة</option><option value="egypt_arts">ثقافة مصرية</option>
+        <option value="religion">الدين والسيرة</option><option value="tech">التكنولوجيا</option>
+      </select>
+      <label class="btn btn-cyan btn-sm" style="margin:0;cursor:pointer;">
+        اختر ملف JSON
+        <input type="file" accept=".json" style="display:none;" onchange="importPackInGame(event)">
+      </label>
+    </div>
+    <div class="grid2" style="margin-top:10px;">
+      <button class="btn btn-dark btn-sm" onclick="resetUsedHistory()">♻️ تصفير الأسئلة المحلولة</button>
+      <button class="btn btn-gold btn-sm" onclick="closeStats()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- Local offline fallback bundle -->
+<script src="./data/packs.js"></script>
+<script>
+// ==================== 1. CATEGORIES & STATE ====================
+const CATS = [
+  {id:'history', name:'التاريخ', color:'#b45309', icon:'🏺'},
+  {id:'geography', name:'الجغرافيا', color:'#047857', icon:'🌍'},
+  {id:'science', name:'العلوم', color:'#1d4ed8', icon:'🔬'},
+  {id:'literature', name:'الأدب', color:'#7e22ce', icon:'📚'},
+  {id:'sports', name:'الرياضة', color:'#be123c', icon:'⚽'},
+  {id:'egypt_arts', name:'مصر والفنون', color:'#c2410c', icon:'🎭'},
+  {id:'religion', name:'الدين والسيرة', color:'#0f766e', icon:'🕌'},
+  {id:'tech', name:'التكنولوجيا', color:'#0369a1', icon:'💻'}
+];
+
+let BANK = { categories:{}, special:{ whoAmI:[], mental:[], penalties:[] } };
+let STORE = {
+  coins: 100, streak: 1, lastLogin: '', dailyDoneDate: '',
+  wins: 0, matches: 0, xp: 0, usedIds: [],
+  catStats: {}, customPacks: {}
+};
+
+let soundOn = true, voiceOn = true;
+let cfg = { mode:'ai', qDiff:'medium', aiDiff:'medium', p1:'المتسابق الأول', p2:'الكمبيوتر' };
+
+// Active match state
+let M = null;
+let timerInt = null, typeInt = null, introInt = null;
+let introPaused = false, introRemain = 60, introCallback = null;
+let currentSpeakText = '';
+
+// ==================== 2. AUDIO & VOICE ENGINE ====================
+let audioCtx = null;
+function getCtx(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(freq, dur=0.14, type='sine', vol=0.14, delay=0){
+  if(!soundOn) return;
+  const ctx = getCtx(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+    g.gain.setValueAtTime(vol, ctx.currentTime + delay);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + dur);
+  }catch(e){}
+}
+const SFX = {
+  click(){ tone(520,0.06,'triangle',0.08); },
+  tick(){ tone(780,0.04,'square',0.04); },
+  type(){ tone(640,0.02,'sine',0.02); },
+  ok(){ tone(523,0.12,'triangle',0.16,0); tone(659,0.12,'triangle',0.16,0.1); tone(784,0.22,'triangle',0.18,0.2); },
+  wrong(){ tone(220,0.18,'sawtooth',0.14,0); tone(165,0.26,'sawtooth',0.14,0.16); },
+  joker(){ [330,440,554,659,880].forEach((f,i)=>tone(f,0.2,'triangle',0.18,i*0.09)); },
+  steal(){ tone(600,0.1,'sawtooth',0.13,0); tone(850,0.16,'sawtooth',0.14,0.11); },
+  introWheel(){ [392,494,587,784].forEach((f,i)=>tone(f,0.18,'triangle',0.15,i*0.12)); },
+  introWho(){ [330,311,294,262].forEach((f,i)=>tone(f,0.24,'sine',0.15,i*0.16)); },
+  introMental(){ [440,554,659,554,880].forEach((f,i)=>tone(f,0.14,'square',0.09,i*0.1)); },
+  introPenalty(){ [523,523,659,784,1046].forEach((f,i)=>tone(f,0.13,'sawtooth',0.12,i*0.09)); },
+  win(){ [523,659,784,1046,784,1046].forEach((f,i)=>tone(f,0.18,'triangle',0.17,i*0.11)); }
+};
+
+function stopVoice(){
+  try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
+}
+function speak(text){
+  currentSpeakText = text || '';
+  if(!voiceOn || !text) return;
+  try{
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ar-EG'; u.rate = 1.02;
+    const voices = window.speechSynthesis.getVoices();
+    const ar = voices.find(v=>v.lang.startsWith('ar'));
+    if(ar) u.voice = ar;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function replayVoice(){ speak(currentSpeakText); }
+function toggleVoice(){
+  voiceOn = !voiceOn; if(!voiceOn) stopVoice();
+  document.getElementById('voiceBtn').classList.toggle('off', !voiceOn);
+}
+function toggleSound(){
+  soundOn = !soundOn;
+  document.getElementById('soundBtn').classList.toggle('off', !soundOn);
+}
+
+// ==================== 3. AD MANAGER (MONETIZATION READY) ====================
+const AdManager = {
+  _cb: null,
+  _int: null,
+  showRewarded(rewardType, customCb){
+    // TODO للربط الفعلي عند النشر على Google Play (AdMob / AdSense H5):
+    // استبدل الكود التجريبي أدناه باستدعاء adBreak({ type:'reward', ... }) أو Capacitor AdMob.showRewardVideoAd()
+    this._cb = () => {
+      if(rewardType === 'coins'){
+        STORE.coins += 50; saveStore(); updateTopUI();
+        alert('🎉 تم إضافة 50 عملة ذهبية لرصيدك!');
+      } else if(customCb){ customCb(); }
+    };
+    this._openModal('إعلان مكافئ 🎬', 'مقابل مكافأتك المجانية... شكراً لدعمك للعبة مثقف!', 3);
+  },
+  showInterstitial(afterCb){
+    // يُعرض مرة واحدة فقط كل ماتشين عشان اللاعب ميتضايقش
+    if(STORE.matches % 2 !== 0){ if(afterCb) afterCb(); return; }
+    this._cb = afterCb || null;
+    this._openModal('فاصل إعلاني قصير 📺', 'شكراً للعبك «مثقف» — سنعود للنتيجة خلال لحظات.', 2);
+  },
+  _openModal(title, desc, secs){
+    document.getElementById('adTitle').textContent = title;
+    document.getElementById('adDesc').textContent = desc;
+    document.getElementById('adCloseBtn').classList.add('hidden');
+    document.getElementById('adProg').style.width = '0%';
+    document.getElementById('adOverlay').classList.remove('hidden');
+    let elapsed = 0, total = secs * 10;
+    clearInterval(this._int);
+    this._int = setInterval(()=>{
+      elapsed++;
+      document.getElementById('adProg').style.width = Math.min(100, (elapsed/total)*100) + '%';
+      if(elapsed >= total){
+        clearInterval(this._int);
+        document.getElementById('adCloseBtn').classList.remove('hidden');
+      }
+    }, 100);
+  },
+  finish(){
+    clearInterval(this._int);
+    document.getElementById('adOverlay').classList.add('hidden');
+    const fn = this._cb; this._cb = null;
+    if(fn) fn();
+  }
+};
+
+// ==================== 4. STORAGE & OFFLINE PACK LOADER ====================
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function loadStore(){
+  try{
+    const raw = localStorage.getItem('mothaqaf_store_v3');
+    if(raw) STORE = Object.assign(STORE, JSON.parse(raw));
+  }catch(e){}
+  const t = todayStr();
+  if(STORE.lastLogin !== t){
+    const y = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+    STORE.streak = (STORE.lastLogin === y) ? (STORE.streak + 1) : 1;
+    STORE.lastLogin = t;
+    STORE.coins += Math.min(60, 15 + STORE.streak * 5);
+    saveStore();
+  }
+}
+function saveStore(){
+  try{ localStorage.setItem('mothaqaf_store_v3', JSON.stringify(STORE)); }catch(e){}
+}
+function getRank(xp){
+  if(xp >= 1200) return '👑 عبقري مثقف';
+  if(xp >= 700) return '🏛️ موسوعة متحركة';
+  if(xp >= 350) return '📜 أديب ومفكر';
+  if(xp >= 150) return '🔎 باحث مجتهد';
+  return '🌱 قارئ مبتدئ';
+}
+function updateTopUI(){
+  document.getElementById('coinsVal').textContent = STORE.coins;
+  document.getElementById('streakVal').textContent = STORE.streak;
+  document.getElementById('rankTitle').textContent = getRank(STORE.xp);
+  document.getElementById('winsCount').textContent = STORE.wins;
+  const dBtn = document.getElementById('dailyBtn');
+  if(STORE.dailyDoneDate === todayStr()){
+    dBtn.textContent = '✅ أنهيت تحدي اليوم';
+    dBtn.disabled = true; dBtn.style.opacity = '.6';
+  }
+}
+
+async function loadAllBanks(){
+  let loadedFromFetch = false;
+  try{
+    const catPromises = CATS.map(c => fetch('./data/' + c.id + '.json').then(r => r.ok ? r.json() : null));
+    const spPromise = fetch('./data/special_rounds.json').then(r => r.ok ? r.json() : null);
+    const results = await Promise.all([...catPromises, spPromise]);
+    if(results[0]){
+      CATS.forEach((c, idx) => { BANK.categories[c.id] = results[idx] || []; });
+      BANK.special = results[CATS.length] || {whoAmI:[], mental:[], penalties:[]};
+      loadedFromFetch = true;
+    }
+  }catch(e){}
+
+  if(!loadedFromFetch && window.MOTHAQAF_OFFLINE_DATA){
+    BANK.categories = JSON.parse(JSON.stringify(window.MOTHAQAF_OFFLINE_DATA.categories));
+    BANK.special = JSON.parse(JSON.stringify(window.MOTHAQAF_OFFLINE_DATA.special));
+  }
+
+  // Merge user-imported offline packs
+  Object.keys(STORE.customPacks || {}).forEach(catId => {
+    if(!BANK.categories[catId]) BANK.categories[catId] = [];
+    const existing = new Set(BANK.categories[catId].map(x=>x.q));
+    STORE.customPacks[catId].forEach(q => {
+      if(!existing.has(q.q)) BANK.categories[catId].push(q);
+    });
+  });
+
+  const total = getTotalQuestions();
+  document.getElementById('bankCountBadge').textContent = `📚 ${total} سؤال أوفلاين جاهز`;
+}
+
+function getTotalQuestions(){
+  let n = (BANK.special.whoAmI?.length||0) + (BANK.special.mental?.length||0) + (BANK.special.penalties?.length||0);
+  CATS.forEach(c => { n += (BANK.categories[c.id]?.length || 0); });
+  return n;
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickUnique(list, diff, sessionSet){
+  let pool = list.filter(x => (!diff || x.diff === diff) && !STORE.usedIds.includes(x.id) && !sessionSet.has(x.id));
+  if(!pool.length) pool = list.filter(x => !STORE.usedIds.includes(x.id) && !sessionSet.has(x.id));
+  if(!pool.length) pool = list.filter(x => !sessionSet.has(x.id));
+  if(!pool.length) pool = list;
+  const chosen = shuffle(pool)[0];
+  if(chosen){
+    sessionSet.add(chosen.id);
+    if(!STORE.usedIds.includes(chosen.id)){
+      STORE.usedIds.push(chosen.id);
+      if(STORE.usedIds.length > 5000) STORE.usedIds.shift();
+      saveStore();
+    }
+  }
+  return chosen;
+}
+
+// ==================== 5. SETUP CONTROLS ====================
+function setMode(m, btn){
+  SFX.click(); cfg.mode = m;
+  [...btn.parentNode.children].forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  document.getElementById('p2Wrap').classList.toggle('hidden', m !== 'pvp');
+  document.getElementById('aiDiffWrap').classList.toggle('hidden', m !== 'ai');
+}
+function setQDiff(d, btn){
+  SFX.click(); cfg.qDiff = d;
+  [...btn.parentNode.children].forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+}
+function setAiDiff(d, btn){
+  SFX.click(); cfg.aiDiff = d;
+  [...btn.parentNode.children].forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+}
+
+// ==================== 6. WHEEL DRAWING ====================
+let wheelAngle = 0, spinning = false;
+function drawWheel(){
+  const cv = document.getElementById('wheelCanvas');
+  const ctx = cv.getContext('2d');
+  const cx = cv.width/2, cy = cv.height/2, r = cv.width/2 - 6;
+  const arc = (Math.PI*2) / CATS.length;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  CATS.forEach((c, i) => {
+    const start = wheelAngle + i*arc - Math.PI/2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,start,start+arc); ctx.closePath();
+    ctx.fillStyle = c.color; ctx.fill();
+    ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(start + arc/2);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui';
+    ctx.fillText(c.icon + ' ' + c.name, r - 12, 5);
+    ctx.restore();
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,26,0,Math.PI*2); ctx.fillStyle='#0a1024'; ctx.fill();
+  ctx.strokeStyle='#f5c542'; ctx.lineWidth=3; ctx.stroke();
+  ctx.fillStyle='#f5c542'; ctx.font='bold 14px system-ui'; ctx.textAlign='center'; ctx.fillText('مثقف',cx,cy+5);
+}
+
+// ==================== 7. MATCH FLOW ====================
+function announce(txt){ document.getElementById('announcerText').textContent = txt; }
+function updateHUD(){
+  document.getElementById('hudP1').textContent = M.names[0];
+  document.getElementById('hudP2').textContent = M.names[1];
+  document.getElementById('scoreP1').textContent = M.scores[0];
+  document.getElementById('scoreP2').textContent = M.scores[1];
+  document.getElementById('p1Box').classList.toggle('active', M.turn === 0);
+  document.getElementById('p2Box').classList.toggle('active', M.turn === 1);
+}
+
+function showIntro(icon, title, desc, sfxFn, cb){
+  stopVoice(); clearInterval(introInt);
+  introPaused = false; introRemain = 60; introCallback = cb;
+  document.getElementById('introIcon').textContent = icon;
+  document.getElementById('introTitle').textContent = title;
+  document.getElementById('introDesc').textContent = desc;
+  document.getElementById('pauseIntroBtn').textContent = '⏸️ تثبيت للشرح';
+  document.getElementById('introProg').style.width = '100%';
+  document.getElementById('introOverlay').classList.remove('hidden');
+  if(sfxFn) sfxFn();
+  introInt = setInterval(()=>{
+    if(introPaused) return;
+    introRemain--;
+    document.getElementById('introProg').style.width = (introRemain/60*100) + '%';
+    document.getElementById('introSecTxt').textContent = `تبدأ الفقرة خلال ${Math.ceil(introRemain/10)} ثوانٍ...`;
+    if(introRemain <= 0) closeIntroNow();
+  }, 100);
+}
+function togglePauseIntro(){
+  introPaused = !introPaused;
+  document.getElementById('pauseIntroBtn').textContent = introPaused ? '▶️ استكمال العداد' : '⏸️ تثبيت للشرح';
+}
+function closeIntroNow(){
+  clearInterval(introInt);
+  document.getElementById('introOverlay').classList.add('hidden');
+  const fn = introCallback; introCallback = null;
+  if(fn) fn();
+}
+
+function startDailyChallenge(){
+  SFX.click();
+  cfg.p1 = document.getElementById('p1Name').value.trim() || 'المتسابق الأول';
+  M = {
+    isDaily: true, mode:'daily', qDiff:'medium',
+    names:[cfg.p1, 'تحدي اليوم'], scores:[0,0], turn:0,
+    round: 1, step: 0, totalSteps: 5,
+    jokerUsed:[true,true], jokerActive:false, streak:[0,0],
+    sessionUsed: new Set(), stealer: false, wrongIdx: -1
+  };
+  document.getElementById('homeScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('matchScreen').classList.remove('hidden');
+  updateHUD();
+  showIntro('📅', 'تحدي اليوم السريع', '5 أسئلة متنوعة من كل المجالات! أجب على 3 على الأقل لتحصد 60 عملة ذهبية وتثبّت سلسلتك اليومية.', SFX.introMental, ()=>nextDailyQ());
+}
+
+function nextDailyQ(){
+  if(M.step >= M.totalSteps){
+    const passed = M.scores[0] >= 30;
+    if(passed){
+      STORE.coins += 60; STORE.xp += 60; STORE.dailyDoneDate = todayStr(); saveStore(); updateTopUI();
+    }
+    finishMatch(true);
+    return;
+  }
+  document.getElementById('roundBar').textContent = `📅 تحدي اليوم (${M.step+1}/${M.totalSteps})`;
+  const cat = CATS[Math.floor(Math.random()*CATS.length)];
+  const q = pickUnique(BANK.categories[cat.id] || [], null, M.sessionUsed);
+  M.curCat = cat; M.curQ = q;
+  showQuestionView(q, `${cat.icon} ${cat.name} • 10 نقاط`, 30, false);
+}
+
+function startMatch(){
+  SFX.click();
+  cfg.p1 = document.getElementById('p1Name').value.trim() || 'المتسابق الأول';
+  cfg.p2 = (cfg.mode === 'pvp') ? (document.getElementById('p2Name').value.trim() || 'المتسابق الثاني') : 'الكمبيوتر 🤖';
+  M = {
+    isDaily: false, mode: cfg.mode, qDiff: cfg.qDiff, aiDiff: cfg.aiDiff,
+    names:[cfg.p1, cfg.p2], scores:[0,0], turn:0,
+    round: 1, // 1: wheel (4 turns), 2: whoAmI (2 turns), 3: mental (4 turns), 4: penalties (60s)
+    step: 0, jokerUsed:[false,false], jokerActive:false, streak:[0,0],
+    sessionUsed: new Set(), stealer: false, wrongIdx: -1,
+    clueLevel: 0, penTimer: 60, penActive: false
+  };
+  document.getElementById('homeScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('matchScreen').classList.remove('hidden');
+  updateHUD();
+  startRound1();
+}
+
+// --- ROUND 1: WHEEL ---
+function startRound1(){
+  M.round = 1; M.step = 0; M.turn = 0;
+  document.getElementById('roundBar').textContent = 'فقرة 1/4: عجلة الحظ 🎡';
+  showIntro('🎡', 'الفقرة الأولى: عجلة الحظ', 'لف العجلة لتحصل على مجال عشوائي من 8 مجالات! يمكنك تفعيل «كارت الجوكر 2x» لمضاعفة النقاط، وإذا أخطأت ينتقل السؤال للمنافس ليخطفه!', SFX.introWheel, ()=>{
+    openWheelTurn();
+  });
+}
+
+function openWheelTurn(){
+  if(M.step >= 4){ startRound2(); return; }
+  M.turn = M.step % 2; M.jokerActive = false; M.stealer = false; M.wrongIdx = -1;
+  updateHUD();
+  document.getElementById('questionView').classList.add('hidden');
+  document.getElementById('wheelView').classList.remove('hidden');
+  document.getElementById('wheelCatResult').textContent = '';
+  drawWheel();
+  const isAi = (M.mode === 'ai' && M.turn === 1);
+  document.getElementById('wheelTurnTxt').textContent = isAi ? '🤖 الكمبيوتر يلف عجلة المعرفة...' : `دور ${M.names[M.turn]} للف العجلة!`;
+  document.getElementById('spinBtn').disabled = isAi;
+  const jBtn = document.getElementById('jokerBtn');
+  if(isAi){
+    jBtn.disabled = true;
+    announce('الكمبيوتر يستعد للف عجلة المعرفة...');
+    setTimeout(()=>spinWheel(true), 900);
+  } else {
+    jBtn.disabled = false;
+    jBtn.textContent = M.jokerUsed[M.turn] ? '🎬 جوكر إضافي (إعلان)' : '🃏 كارت الجوكر (2x)';
+    announce(`دورك يا ${M.names[M.turn]}! لف العجلة أو فعّل الجوكر.`);
+  }
+}
+
+function activateJoker(){
+  if(spinning) return;
+  if(M.jokerUsed[M.turn]){
+    AdManager.showRewarded('joker', ()=>{
+      M.jokerUsed[M.turn] = false;
+      activateJoker();
+    });
+    return;
+  }
+  M.jokerUsed[M.turn] = true; M.jokerActive = true;
+  document.getElementById('jokerBtn').disabled = true;
+  document.getElementById('jokerBtn').textContent = '🃏 الجوكر مُفعّل (2x)';
+  SFX.joker();
+  document.getElementById('jokerOverlay').classList.remove('hidden');
+  announce(`🔥 يا خبر أبيض! ${M.names[M.turn]} فعّل كارت الجوكر 2x!`);
+  setTimeout(()=>document.getElementById('jokerOverlay').classList.add('hidden'), 1600);
+}
+
+function spinWheel(isAi=false){
+  if(spinning) return;
+  spinning = true; document.getElementById('spinBtn').disabled = true;
+  const targetSpin = Math.PI*6 + Math.random()*Math.PI*2;
+  const startA = wheelAngle, dur = 2100, startT = performance.now();
+  function anim(now){
+    const p = Math.min(1, (now - startT)/dur);
+    const ease = 1 - Math.pow(1 - p, 3);
+    wheelAngle = startA + targetSpin * ease;
+    drawWheel();
+    if(Math.floor(wheelAngle*3) !== Math.floor((wheelAngle-0.1)*3)) SFX.tick();
+    if(p < 1) requestAnimationFrame(anim);
+    else {
+      spinning = false;
+      const norm = ((Math.PI*2 - (wheelAngle % (Math.PI*2))) + Math.PI*2) % (Math.PI*2);
+      const idx = Math.floor(norm / ((Math.PI*2)/CATS.length)) % CATS.length;
+      const cat = CATS[idx];
+      M.curCat = cat;
+      document.getElementById('wheelCatResult').textContent = `وقفت العجلة على: ${cat.icon} ${cat.name}!`;
+      announce(`العجلة اختارت مجال ${cat.name}!`);
+      setTimeout(()=>{
+        const q = pickUnique(BANK.categories[cat.id] || [], M.qDiff, M.sessionUsed);
+        M.curQ = q;
+        const pts = M.jokerActive ? '20 نقطة (جوكر 🃏)' : '10 نقاط';
+        showQuestionView(q, `${cat.icon} ${cat.name} • ${pts}`, 30, isAi);
+      }, 900);
+    }
+  }
+  requestAnimationFrame(anim);
+}
+
+// --- ROUND 2: WHO AM I ---
+function startRound2(){
+  M.round = 2; M.step = 0;
+  document.getElementById('roundBar').textContent = 'فقرة 2/4: من أنا؟ 🕵️';
+  showIntro('🕵️', 'الفقرة الثانية: من أنا؟', 'سنعرض 3 تلميحات بالتدريج عن شخصية أو معلم شهير. الإجابة من أول تلميح = 30 نقطة، من الثاني = 20 نقطة، من الثالث = 10 نقاط!', SFX.introWho, ()=>{
+    openWhoTurn();
+  });
+}
+
+function openWhoTurn(){
+  if(M.step >= 2){ startRound3(); return; }
+  M.turn = M.step % 2; M.clueLevel = 0; M.stealer = false; M.jokerActive = false;
+  updateHUD();
+  const q = pickUnique(BANK.special.whoAmI || [], M.qDiff, M.sessionUsed);
+  M.curQ = q; M.curCat = {id:'who', name:'من أنا؟', icon:'🕵️'};
+  const isAi = (M.mode === 'ai' && M.turn === 1);
+  document.getElementById('wheelView').classList.add('hidden');
+  document.getElementById('questionView').classList.remove('hidden');
+  document.getElementById('stealBanner').classList.add('hidden');
+  document.getElementById('infoBox').classList.add('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+  document.getElementById('ll50Btn').style.display = 'none';
+  document.getElementById('llSwapBtn').style.display = 'none';
+  document.getElementById('llClueBtn').style.display = isAi ? 'none' : 'flex';
+  document.getElementById('llClueBtn').disabled = false;
+  document.getElementById('cluesWrap').classList.remove('hidden');
+  document.getElementById('cluesWrap').innerHTML = '';
+  renderWhoClue(isAi);
+}
+
+function renderWhoClue(isAi=false){
+  const pts = [30, 20, 10][M.clueLevel];
+  document.getElementById('qMetaTag').textContent = `🕵️ من أنا؟ • تلميح ${M.clueLevel+1}/3 (${pts} نقطة)`;
+  if(M.clueLevel >= 2) document.getElementById('llClueBtn').disabled = true;
+  const clueText = M.curQ.clues[M.clueLevel];
+  typewriteQuestion(`تلميح ${M.clueLevel+1}: ${clueText}`, 30, isAi, true);
+}
+
+function nextClue(){
+  if(M.clueLevel >= 2) return;
+  SFX.click(); clearInterval(timerInt); clearInterval(typeInt);
+  const prev = document.createElement('div');
+  prev.className = 'clue-item';
+  prev.textContent = `تلميح ${M.clueLevel+1}: ${M.curQ.clues[M.clueLevel]}`;
+  document.getElementById('cluesWrap').appendChild(prev);
+  M.clueLevel++;
+  renderWhoClue(false);
+}
+
+// --- ROUND 3: MENTAL ABILITIES ---
+function startRound3(){
+  M.round = 3; M.step = 0;
+  document.getElementById('roundBar').textContent = 'فقرة 3/4: القدرات الذهنية 🧠';
+  showIntro('🧠', 'الفقرة الثالثة: القدرات الذهنية', 'أسئلة ذكاء ومنطق وحساب سريع! كل إجابة صحيحة بـ 15 نقطة، مع وجود فرصة «خطف السؤال» للمنافس عند الخطأ.', SFX.introMental, ()=>{
+    openMentalTurn();
+  });
+}
+
+function openMentalTurn(){
+  if(M.step >= 4){ startRound4(); return; }
+  M.turn = M.step % 2; M.stealer = false; M.wrongIdx = -1; M.jokerActive = false;
+  updateHUD();
+  const q = pickUnique(BANK.special.mental || [], M.qDiff, M.sessionUsed);
+  M.curQ = q; M.curCat = {id:'mental', name:'قدرات ذهنية', icon:'🧠'};
+  const isAi = (M.mode === 'ai' && M.turn === 1);
+  showQuestionView(q, '🧠 قدرات ذهنية • 15 نقطة', 30, isAi);
+}
+
+// --- ROUND 4: PENALTIES (60s RAPID FIRE) ---
+function startRound4(){
+  M.round = 4; M.step = 0; M.turn = 0; M.penTimer = 60; M.penActive = true;
+  document.getElementById('roundBar').textContent = 'فقرة 4/4: ضربات الجزاء ⚡ (60 ثانية)';
+  showIntro('⚡', 'الفقرة الحاسمة: ضربات الجزاء', '60 ثانية من الأسئلة السريعة المتتالية! العداد يتوقف أثناء كتابة السؤال عشان تقرأ براحتك. كل إجابة صح = +10 نقاط!', SFX.introPenalty, ()=>{
+    openPenaltyQ();
+  });
+}
+
+function openPenaltyQ(){
+  if(M.penTimer <= 0){
+    M.penActive = false;
+    if(M.mode === 'ai'){
+      // Simulate AI penalty score based on difficulty
+      const aiCorrect = M.aiDiff === 'genius' ? 5 : (M.aiDiff === 'medium' ? 3 : 2);
+      M.scores[1] += aiCorrect * 10;
+      updateHUD();
+      announce(`الكمبيوتر سجّل ${aiCorrect} أهداف في ضربات الجزاء (+${aiCorrect*10} نقطة)!`);
+      setTimeout(()=>finishMatch(false), 1200);
+    } else if(M.turn === 0){
+      M.turn = 1; M.penTimer = 60; M.penActive = true;
+      updateHUD();
+      showIntro('⚡', `دور ${M.names[1]} في ضربات الجزاء!`, 'سلّم الموبايل للمتسابق الثاني — 60 ثانية لحسم الماتش!', SFX.introPenalty, ()=>openPenaltyQ());
+    } else {
+      finishMatch(false);
+    }
+    return;
+  }
+  const q = pickUnique(BANK.special.penalties || [], null, M.sessionUsed);
+  M.curQ = q; M.curCat = {id:'penalty', name:'ضربات الجزاء', icon:'⚡'};
+  showQuestionView(q, `⚡ ضربات الجزاء • ${M.names[M.turn]} (+10)`, M.penTimer, false, true);
+}
+
+// ==================== 8. QUESTION VIEW & TYPEWRITER ====================
+function showQuestionView(q, metaTag, secs, isAi=false, isPenalty=false){
+  document.getElementById('wheelView').classList.add('hidden');
+  document.getElementById('questionView').classList.remove('hidden');
+  document.getElementById('cluesWrap').classList.add('hidden');
+  document.getElementById('stealBanner').classList.toggle('hidden', !M.stealer);
+  document.getElementById('infoBox').classList.add('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+  document.getElementById('qMetaTag').textContent = metaTag;
+
+  const showLL = !isAi && !isPenalty && !M.stealer && M.round !== 2;
+  document.getElementById('ll50Btn').style.display = showLL ? 'flex' : 'none';
+  document.getElementById('llSwapBtn').style.display = showLL ? 'flex' : 'none';
+  document.getElementById('llClueBtn').style.display = 'none';
+  document.getElementById('ll50Btn').disabled = false;
+  document.getElementById('llSwapBtn').disabled = false;
+
+  typewriteQuestion(q.q, secs, isAi, false, isPenalty);
+}
+
+let fullQText = '', typeDoneCb = null;
+function typewriteQuestion(text, secs, isAi=false, isWho=false, isPenalty=false){
+  clearInterval(typeInt); clearInterval(timerInt); stopVoice();
+  fullQText = text;
+  const qBox = document.getElementById('qBox');
+  const optsWrap = document.getElementById('optsWrap');
+  optsWrap.innerHTML = '';
+  const tb = document.getElementById('timerBadge');
+  tb.classList.remove('danger');
+  tb.textContent = '⏳ جاري القراءة...';
+
+  speak(text);
+  const words = text.split(' ');
+  let wi = 0;
+  typeDoneCb = () => {
+    qBox.textContent = fullQText;
+    renderOptions(isAi, isPenalty);
+    startTimer(secs, isAi, isPenalty);
+  };
+  typeInt = setInterval(()=>{
+    wi++;
+    qBox.innerHTML = words.slice(0, wi).join(' ') + ' <span class="cursor"></span>';
+    SFX.type();
+    if(wi >= words.length){
+      clearInterval(typeInt); typeInt = null;
+      typeDoneCb();
+    }
+  }, isPenalty ? 65 : 105);
+}
+
+function skipTyping(){
+  if(typeInt){
+    clearInterval(typeInt); typeInt = null;
+    if(typeDoneCb) typeDoneCb();
+  }
+}
+
+function renderOptions(isAi, isPenalty){
+  const wrap = document.getElementById('optsWrap');
+  const letters = ['أ','ب','ج','د'];
+  wrap.innerHTML = '';
+  M.curQ.opts.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = `<span class="opt-idx">${letters[idx]}</span><span>${txt}</span>`;
+    if(M.stealer && idx === M.wrongIdx) b.disabled = true;
+    if(isAi) b.disabled = true;
+    b.onclick = () => handleAnswer(idx, isPenalty);
+    wrap.appendChild(b);
+  });
+
+  if(isAi){
+    const acc = M.aiDiff === 'genius' ? 0.85 : (M.aiDiff === 'medium' ? 0.65 : 0.42);
+    const delay = 1400 + Math.random()*1400;
+    setTimeout(()=>{
+      if(!M) return;
+      const right = Math.random() < acc;
+      let choice = M.curQ.ans;
+      if(!right){
+        const wrongs = [0,1,2,3].filter(i => i !== M.curQ.ans && i !== M.wrongIdx);
+        choice = wrongs[Math.floor(Math.random()*wrongs.length)];
+      }
+      handleAnswer(choice, false, true);
+    }, delay);
+  }
+}
+
+function startTimer(secs, isAi, isPenalty){
+  clearInterval(timerInt);
+  let left = secs;
+  const tb = document.getElementById('timerBadge');
+  tb.textContent = `⏱️ ${left} ث`;
+  timerInt = setInterval(()=>{
+    left--;
+    if(isPenalty) M.penTimer = left;
+    tb.textContent = `⏱️ ${left} ث`;
+    if(left <= 5){ tb.classList.add('danger'); SFX.tick(); }
+    if(left <= 0){
+      clearInterval(timerInt);
+      if(isPenalty) openPenaltyQ();
+      else handleAnswer(-1, false, isAi);
+    }
+  }, 1000);
+}
+
+// ==================== 9. ANSWER, STEAL & LIFELINES ====================
+function use5050(){
+  if(STORE.coins < 20) return alert('رصيدك أقل من 20 عملة! يمكنك كسب 50 عملة من الإعلان المكافئ.');
+  STORE.coins -= 20; saveStore(); updateTopUI();
+  SFX.click(); document.getElementById('ll50Btn').disabled = true;
+  const btns = [...document.querySelectorAll('#optsWrap .opt')];
+  const wrongs = shuffle([0,1,2,3].filter(i=>i!==M.curQ.ans)).slice(0,2);
+  wrongs.forEach(i => { if(btns[i]){ btns[i].disabled = true; btns[i].style.opacity = '.22'; } });
+}
+
+function useSwap(){
+  if(STORE.coins < 25) return alert('رصيدك أقل من 25 عملة!');
+  STORE.coins -= 25; saveStore(); updateTopUI();
+  SFX.click(); clearInterval(timerInt); clearInterval(typeInt);
+  const pool = M.round === 3 ? BANK.special.mental : (BANK.categories[M.curCat.id] || []);
+  M.curQ = pickUnique(pool, M.qDiff, M.sessionUsed);
+  showQuestionView(M.curQ, document.getElementById('qMetaTag').textContent, 30, false);
+}
+
+function handleAnswer(idx, isPenalty=false, isAi=false){
+  clearInterval(timerInt); stopVoice();
+  const btns = [...document.querySelectorAll('#optsWrap .opt')];
+  btns.forEach(b=>b.disabled = true);
+  const correct = (idx === M.curQ.ans);
+
+  // Track category stats for player 1
+  if(M.turn === 0 && M.curCat && BANK.categories[M.curCat.id]){
+    const cs = STORE.catStats[M.curCat.id] || {c:0, t:0};
+    cs.t++; if(correct) cs.c++;
+    STORE.catStats[M.curCat.id] = cs; saveStore();
+  }
+
+  if(isPenalty){
+    if(correct){
+      if(btns[idx]) btns[idx].classList.add('correct');
+      SFX.ok(); M.scores[M.turn] += 10; updateHUD();
+    } else {
+      if(btns[idx]) btns[idx].classList.add('wrong');
+      if(btns[M.curQ.ans]) btns[M.curQ.ans].classList.add('correct');
+      SFX.wrong();
+    }
+    setTimeout(()=>openPenaltyQ(), 650);
+    return;
+  }
+
+  // Steal opportunity check (Rounds 1 & 3, first miss only, not daily)
+  if(!correct && !M.stealer && !M.isDaily && (M.round === 1 || M.round === 3)){
+    if(btns[idx]) btns[idx].classList.add('wrong');
+    SFX.wrong();
+    if(M.jokerActive){ M.scores[M.turn] = Math.max(0, M.scores[M.turn] - 5); updateHUD(); }
+    M.streak[M.turn] = 0;
+    M.stealer = true; M.wrongIdx = idx;
+    M.turn = 1 - M.turn; updateHUD();
+    SFX.steal();
+    const stealerIsAi = (M.mode === 'ai' && M.turn === 1);
+    announce(`⚡ فرصة خطف السؤال! الكرة الآن في ملعب ${M.names[M.turn]}!`);
+    document.getElementById('stealBanner').classList.remove('hidden');
+    document.getElementById('ll50Btn').style.display = 'none';
+    document.getElementById('llSwapBtn').style.display = 'none';
+    setTimeout(()=>{
+      renderOptions(stealerIsAi, false);
+      startTimer(15, stealerIsAi, false);
+    }, 900);
+    return;
+  }
+
+  // Normal resolution
+  if(btns[M.curQ.ans]) btns[M.curQ.ans].classList.add('correct');
+  if(!correct && btns[idx]) btns[idx].classList.add('wrong');
+
+  if(correct){
+    SFX.ok();
+    let pts = 10;
+    if(M.round === 1) pts = M.stealer ? 5 : (M.jokerActive ? 20 : 10);
+    else if(M.round === 2) pts = [30, 20, 10][M.clueLevel];
+    else if(M.round === 3) pts = M.stealer ? 8 : 15;
+    M.scores[M.turn] += pts;
+    M.streak[M.turn]++;
+    let bonusTxt = '';
+    if(M.streak[M.turn] === 3){
+      M.scores[M.turn] += 10; M.streak[M.turn] = 0;
+      bonusTxt = ' + 10 بونص السلسلة 🔥!';
+    }
+    announce(M.stealer ? `⚡ خطف عبقري من ${M.names[M.turn]} (+${pts} نقطة)!` : `👏 ممتاز يا ${M.names[M.turn]}! (+${pts} نقطة)${bonusTxt}`);
+  } else {
+    SFX.wrong();
+    if(M.jokerActive && !M.stealer) M.scores[M.turn] = Math.max(0, M.scores[M.turn] - 5);
+    M.streak[M.turn] = 0;
+    announce(idx === -1 ? '⏱️ انتهى الوقت! حظ أوفر في السؤال القادم.' : 'إجابة غير موفقة، تعرّف على المعلومة الصحيحة!');
+  }
+  updateHUD();
+
+  if(M.curQ.info){
+    document.getElementById('infoText').textContent = '💡 ' + M.curQ.info;
+    document.getElementById('ekbTag').textContent = '🏛️ ' + (M.curQ.ekb || 'بنك المعرفة المصري');
+    document.getElementById('infoBox').classList.remove('hidden');
+  }
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+
+function proceedNext(){
+  SFX.click(); stopVoice();
+  M.step++;
+  if(M.isDaily) nextDailyQ();
+  else if(M.round === 1) openWheelTurn();
+  else if(M.round === 2) openWhoTurn();
+  else if(M.round === 3) openMentalTurn();
+}
+
+// ==================== 10. FINISH & CERTIFICATE ====================
+function finishMatch(isDaily){
+  clearInterval(timerInt); clearInterval(typeInt); stopVoice();
+  STORE.matches++;
+  let winText = '', subText = '';
+  if(isDaily){
+    const ok = M.scores[0] >= 30;
+    winText = ok ? '🎉 نجحت في تحدي اليوم!' : 'حاول غداً مجدداً!';
+    subText = ok ? 'حصلت على +60 عملة ذهبية وتثبيت سلسلتك اليومية!' : `جمعت ${M.scores[0]} نقطة — تحتاج 30 نقطة للنجاح.`;
+    if(ok) SFX.win();
+  } else {
+    if(M.scores[0] > M.scores[1]){
+      STORE.wins++; STORE.coins += 40; STORE.xp += 80;
+      winText = `🏆 مبروك يا ${M.names[0]}!`;
+      subText = 'فوز مستحق! حصلت على +40 عملة ذهبية و +80 نقطة خبرة.';
+      SFX.win();
+    } else if(M.scores[0] < M.scores[1]){
+      STORE.xp += 25;
+      winText = `فاز ${M.names[1]} في هذا الماتش!`;
+      subText = 'أداء رائع ومنافسة قوية — جرب جولة إعادة!';
+    } else {
+      STORE.coins += 20; STORE.xp += 45;
+      winText = '🤝 تعادل مثير بين العباقرة!';
+      subText = 'حصلت على +20 عملة ذهبية!';
+      SFX.ok();
+    }
+  }
+  saveStore(); updateTopUI();
+
+  AdManager.showInterstitial(()=>{
+    document.getElementById('matchScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.remove('hidden');
+    document.getElementById('resTitle').textContent = winText;
+    document.getElementById('resSub').textContent = subText;
+    document.getElementById('resP1N').textContent = M.names[0];
+    document.getElementById('resP1S').textContent = M.scores[0];
+    document.getElementById('resP2N').textContent = M.names[1];
+    document.getElementById('resP2S').textContent = M.scores[1];
+    drawCertificate(M.scores[0] >= M.scores[1] ? M.names[0] : M.names[1], Math.max(M.scores[0], M.scores[1]));
+  });
+}
+
+function drawCertificate(winnerName, topScore){
+  const cv = document.getElementById('certCanvas');
+  const ctx = cv.getContext('2d');
+  const grd = ctx.createLinearGradient(0,0,720,460);
+  grd.addColorStop(0,'#0a1024'); grd.addColorStop(1,'#18295c');
+  ctx.fillStyle = grd; ctx.fillRect(0,0,720,460);
+  ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 10; ctx.strokeRect(18,18,684,424);
+  ctx.strokeStyle = 'rgba(245,197,66,.35)'; ctx.lineWidth = 2; ctx.strokeRect(32,32,656,396);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f5c542'; ctx.font = 'bold 34px system-ui';
+  ctx.fillText('👑 شهادة تميز — مثقف', 360, 95);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '22px system-ui';
+  ctx.fillText('تُمنح هذه الشهادة تقديراً للتفوق في تحدي العباقرة إلى:', 360, 155);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 42px system-ui';
+  ctx.fillText(winnerName, 360, 225);
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 28px system-ui';
+  ctx.fillText(`النتيجة: ${topScore} نقطة  |  الرتبة: ${getRank(STORE.xp)}`, 360, 295);
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '18px system-ui';
+  ctx.fillText(`تاريخ الإنجاز: ${todayStr()} • هل تستطيع تحطيم هذا الرقم؟`, 360, 375);
+}
+
+function downloadCert(){
+  const a = document.createElement('a');
+  a.download = 'mothaqaf-certificate.png';
+  a.href = document.getElementById('certCanvas').toDataURL('image/png');
+  a.click();
+}
+
+function shareScore(){
+  const txt = `🏆 حققت ${M.scores[0]} نقطة في لعبة «مثقف - تحدي العباقرة» ورتبتي الآن ${getRank(STORE.xp)}! تقدر تغلبني؟`;
+  if(navigator.share){ navigator.share({title:'لعبة مثقف', text:txt}).catch(()=>{}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>alert('تم نسخ رسالة التحدي! الصقها في واتساب أو فيسبوك.')); }
+  else alert(txt);
+}
+
+function quitMatch(){
+  if(confirm('هل تريد إنهاء الماتش والعودة للقائمة الرئيسية؟')) goHome();
+}
+function goHome(){
+  clearInterval(timerInt); clearInterval(typeInt); clearInterval(introInt); stopVoice();
+  document.getElementById('matchScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('homeScreen').classList.remove('hidden');
+  updateTopUI();
+}
+
+// ==================== 11. STATS & CUSTOM PACK IMPORT ====================
+function openStats(){
+  const body = document.getElementById('statsBody');
+  let html = `<div class="stat-row"><span>إجمالي الأسئلة الأوفلاين</span><b>${getTotalQuestions()} سؤال</b></div>`;
+  html += `<div class="stat-row"><span>الأسئلة المحلولة (بدون تكرار)</span><b>${STORE.usedIds.length} سؤال</b></div>`;
+  html += `<div class="stat-row"><span>الماتشات / الانتصارات</span><b>${STORE.matches} / ${STORE.wins} 🏆</b></div>`;
+  CATS.forEach(c => {
+    const s = STORE.catStats[c.id] || {c:0,t:0};
+    const pct = s.t ? Math.round((s.c/s.t)*100) : 0;
+    html += `<div class="stat-row"><span>${c.icon} ${c.name}</span><div class="row"><div class="bar-bg"><div class="bar-fg" style="width:${pct}%"></div></div><b>${pct}%</b></div></div>`;
+  });
+  body.innerHTML = html;
+  document.getElementById('statsOverlay').classList.remove('hidden');
+}
+function closeStats(){ document.getElementById('statsOverlay').classList.add('hidden'); }
+function openCoinsModal(){ AdManager.showRewarded('coins'); }
+
+function resetUsedHistory(){
+  if(confirm('تصفير سجل الأسئلة المحلولة لإتاحة جميع الأسئلة مجدداً؟')){
+    STORE.usedIds = []; saveStore(); openStats();
+  }
+}
+
+function importPackInGame(e){
+  const f = e.target.files[0]; if(!f) return;
+  const catId = document.getElementById('impCat').value;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const arr = JSON.parse(r.result);
+      if(!Array.isArray(arr)) throw new Error('Invalid');
+      if(!STORE.customPacks[catId]) STORE.customPacks[catId] = [];
+      const existing = new Set((BANK.categories[catId]||[]).map(x=>x.q));
+      let added = 0;
+      arr.forEach((it, idx)=>{
+        if(it.q && Array.isArray(it.opts) && it.opts.length===4 && !existing.has(it.q)){
+          const clean = {id:it.id||('c_'+Date.now()+'_'+idx), diff:it.diff||'medium', q:it.q, opts:it.opts, ans:Number(it.ans)||0, info:it.info||'', ekb:it.ekb||'بنك المعرفة المصري'};
+          STORE.customPacks[catId].push(clean);
+          BANK.categories[catId].push(clean);
+          existing.add(it.q); added++;
+        }
+      });
+      saveStore();
+      document.getElementById('bankCountBadge').textContent = `📚 ${getTotalQuestions()} سؤال أوفلاين جاهز`;
+      alert(`✅ تم دمج ${added} سؤال جديد أوفلاين في قسم ${catId}!`);
+      openStats();
+    }catch(err){ alert('تأكد أن الملف بصيغة JSON صحيحة (من مصنع الأسئلة).'); }
+  };
+  r.readAsText(f, 'UTF-8');
+}
+
+// ==================== 12. INIT & PWA REGISTER ====================
+window.addEventListener('DOMContentLoaded', async ()=>{
+  loadStore();
+  updateTopUI();
+  await loadAllBanks();
+  try{
+    if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+      navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    }
+  }catch(e){}
+});
+</script>
+</body>
+</html>

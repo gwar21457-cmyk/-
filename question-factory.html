@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مصنع الأسئلة - لعبة مثقف</title>
+<style>
+  :root{--bg:#0a1024;--card:#131d3b;--gold:#f5c542;--text:#f1f5f9;--muted:#94a3b8;--ok:#22c55e;--err:#ef4444;}
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;}
+  body{margin:0;background:var(--bg);color:var(--text);padding:16px;max-width:860px;margin-inline:auto;}
+  h1{color:var(--gold);margin:0 0 6px;font-size:1.5rem;}
+  .sub{color:var(--muted);margin-bottom:18px;font-size:.92rem;}
+  .card{background:var(--card);border:1px solid rgba(245,197,66,.22);border-radius:14px;padding:16px;margin-bottom:16px;}
+  label{display:block;font-size:.88rem;color:var(--gold);margin:10px 0 4px;font-weight:700;}
+  input,select,textarea{width:100%;background:#0b132b;border:1px solid #2b3a67;color:var(--text);padding:10px;border-radius:10px;font-size:.95rem;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .btn{background:var(--gold);color:#0a1024;border:none;padding:11px 18px;border-radius:10px;font-weight:800;cursor:pointer;font-size:.95rem;margin-top:12px;}
+  .btn.sec{background:#1e293b;color:var(--text);border:1px solid #334155;}
+  .btn.ok{background:var(--ok);color:#052e16;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .badge{background:rgba(245,197,66,.15);color:var(--gold);padding:4px 10px;border-radius:20px;font-size:.82rem;font-weight:700;}
+  .list{max-height:240px;overflow:auto;margin-top:10px;border-top:1px solid #1e293b;padding-top:8px;}
+  .item{padding:8px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;gap:8px;font-size:.88rem;}
+</style>
+</head>
+<body>
+  <h1>🏭 مصنع أسئلة «مثقف»</h1>
+  <div class="sub">أضف أسئلة يدوياً أو استورد ملف JSON/CSV، وسيتم فحص التكرار تلقائياً وتصدير ملف جاهز لوضعه في مجلد <b>data/</b> أو استيراده داخل اللعبة.</div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;">
+      <strong>إضافة سؤال جديد</strong>
+      <span class="badge" id="countBadge">إجمالي الحزمة: 0 سؤال</span>
+    </div>
+    <div class="grid2">
+      <div>
+        <label>المجال</label>
+        <select id="cat">
+          <option value="history">التاريخ (history.json)</option>
+          <option value="geography">الجغرافيا (geography.json)</option>
+          <option value="science">العلوم (science.json)</option>
+          <option value="literature">الأدب واللغة (literature.json)</option>
+          <option value="sports">الرياضة (sports.json)</option>
+          <option value="egypt_arts">ثقافة مصرية وفنون (egypt_arts.json)</option>
+          <option value="religion">الدين والسيرة (religion.json)</option>
+          <option value="tech">التكنولوجيا (tech.json)</option>
+        </select>
+      </div>
+      <div>
+        <label>مستوى الصعوبة</label>
+        <select id="diff">
+          <option value="easy">ضعيف (سهل)</option>
+          <option value="medium" selected>متوسط</option>
+          <option value="genius">عبقري (صعب)</option>
+        </select>
+      </div>
+    </div>
+    <label>نص السؤال</label>
+    <input id="qText" placeholder="مثال: من هو مؤسس علم الجبر؟">
+    <div class="grid2">
+      <div><label>الاختيار 1</label><input id="o0"></div>
+      <div><label>الاختيار 2</label><input id="o1"></div>
+      <div><label>الاختيار 3</label><input id="o2"></div>
+      <div><label>الاختيار 4</label><input id="o3"></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <label>رقم الإجابة الصحيحة</label>
+        <select id="ans">
+          <option value="0">الاختيار 1</option>
+          <option value="1">الاختيار 2</option>
+          <option value="2">الاختيار 3</option>
+          <option value="3">الاختيار 4</option>
+        </select>
+      </div>
+      <div>
+        <label>المصدر (اختياري)</label>
+        <input id="ekb" value="بنك المعرفة المصري">
+      </div>
+    </div>
+    <label>المعلومة الإضافية بعد الإجابة</label>
+    <input id="info" placeholder="سطر معلومة ممتعة تظهر للاعب بعد الحل">
+    <button class="btn" onclick="addQuestion()">➕ إضافة للحزمة</button>
+  </div>
+
+  <div class="card">
+    <strong>📥 استيراد ملف جاهز (JSON أو CSV)</strong>
+    <div class="sub" style="margin:4px 0 8px;">تقدر ترفع ملف JSON سابق لتكبيره، أو ملف CSV أعمدته: <code>diff,q,o1,o2,o3,o4,ans,info</code></div>
+    <input type="file" id="fileIn" accept=".json,.csv" onchange="importFile(event)">
+    <div class="row">
+      <button class="btn ok" onclick="downloadJSON()">💾 تحميل ملف JSON للمجال</button>
+      <button class="btn sec" onclick="clearAll()">🗑️ تفريغ القائمة</button>
+    </div>
+    <div class="list" id="qList"></div>
+  </div>
+
+<script>
+let pack = [];
+function norm(s){ return (s||'').trim().replace(/\s+/g,' '); }
+function render(){
+  document.getElementById('countBadge').textContent = 'إجمالي الحزمة: ' + pack.length + ' سؤال';
+  const el = document.getElementById('qList');
+  el.innerHTML = pack.slice(-50).reverse().map((x,i)=>`
+    <div class="item">
+      <span><b>[${x.diff}]</b> ${x.q}</span>
+      <button onclick="removeItem('${x.id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;">حذف</button>
+    </div>
+  `).join('');
+}
+function removeItem(id){ pack = pack.filter(x=>x.id!==id); render(); }
+function clearAll(){ if(confirm('تفريغ كل الأسئلة؟')){ pack=[]; render(); } }
+function addQuestion(){
+  const q = norm(document.getElementById('qText').value);
+  const opts = [0,1,2,3].map(i=>norm(document.getElementById('o'+i).value));
+  if(!q || opts.some(o=>!o)) return alert('يرجى كتابة السؤال والـ 4 اختيارات.');
+  if(pack.some(x=>norm(x.q)===q)) return alert('هذا السؤال مكرر بالفعل في الحزمة!');
+  const cat = document.getElementById('cat').value;
+  pack.push({
+    id: cat.slice(0,2) + '_' + Date.now().toString(36) + '_' + pack.length,
+    diff: document.getElementById('diff').value,
+    q, opts,
+    ans: parseInt(document.getElementById('ans').value,10),
+    info: norm(document.getElementById('info').value) || 'معلومة ثقافية مميزة.',
+    ekb: norm(document.getElementById('ekb').value) || 'بنك المعرفة المصري'
+  });
+  ['qText','o0','o1','o2','o3','info'].forEach(id=>document.getElementById(id).value='');
+  render();
+}
+function importFile(e){
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let added = 0, dup = 0;
+    const text = r.result.trim();
+    if(f.name.endsWith('.json')){
+      const arr = JSON.parse(text);
+      (Array.isArray(arr)?arr:[]).forEach(item=>{
+        if(item.q && Array.isArray(item.opts) && item.opts.length===4){
+          if(!pack.some(x=>norm(x.q)===norm(item.q))){
+            pack.push({id:item.id||('imp_'+Date.now()+'_'+added),diff:item.diff||'medium',q:norm(item.q),opts:item.opts.map(norm),ans:Number(item.ans)||0,info:item.info||'',ekb:item.ekb||'بنك المعرفة المصري'});
+            added++;
+          } else dup++;
+        }
+      });
+    } else {
+      const lines = text.split(/\r?\n/).filter(Boolean);
+      lines.forEach((line, idx)=>{
+        if(idx===0 && line.toLowerCase().includes('diff')) return;
+        const c = line.split(',');
+        if(c.length>=7){
+          const q = norm(c[1]);
+          if(!pack.some(x=>norm(x.q)===q)){
+            pack.push({id:'csv_'+Date.now()+'_'+added,diff:norm(c[0])||'medium',q,opts:[c[2],c[3],c[4],c[5]].map(norm),ans:parseInt(c[6],10)||0,info:norm(c[7]||''),ekb:'بنك المعرفة المصري'});
+            added++;
+          } else dup++;
+        }
+      });
+    }
+    alert(`تم استيراد ${added} سؤال جديد بنجاح (وتجاهل ${dup} سؤال مكرر).`);
+    render();
+  };
+  r.readAsText(f,'UTF-8');
+}
+function downloadJSON(){
+  if(!pack.length) return alert('الحزمة فارغة!');
+  const cat = document.getElementById('cat').value;
+  const blob = new Blob([JSON.stringify(pack, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = cat + '.json';
+  a.click();
+}
+</script>
+</body>
+</html>
